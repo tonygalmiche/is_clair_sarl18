@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import models,fields,api                      
 from odoo.tools.sql import column_exists, create_column 
-from odoo.tools import index_exists                     
+from odoo.tools import index_exists, float_compare
 from dateutil.relativedelta import relativedelta
 
 
@@ -309,6 +309,44 @@ class AccountMove(models.Model):
                 for line in obj.invoice_line_ids:
                     if line.is_a_facturer>0:
                         line.is_a_facturer = - line.is_a_facturer
+
+
+    def _prepare_en16931_invoice_lines(self, speedy):
+        """Surcharge de account_invoice_en16931 (Factur-X) :
+        Les lignes à prix unitaire négatif et sous-total nul (moins-value à 0% dans
+        une facture de situation) sont exclues du XML. Sinon, le module les transforme
+        en remise de pied de facture à 0 sans total des remises (BT-107) et le
+        schematron refuse le fichier (BR-FXEXT-CO-11)"""
+        self.ensure_one()
+        bg25 = []
+        bg20 = []
+        base_lines = []
+        totals = {
+            "BT-106": 0.0,
+            "BT-107": 0.0,
+            "BT-108": 0.0,
+        }
+        lnumber = 0
+        for line in self.invoice_line_ids:
+            if line.display_type == "product":
+                price_compare = float_compare(
+                    line.price_unit, 0, precision_digits=speedy["price_prec"]
+                )
+                if price_compare >= 0:
+                    lnumber += 1
+                    lvals, base_line = line._prepare_bg25_single_line(
+                        lnumber, totals, speedy
+                    )
+                    bg25.append(lvals)
+                else:
+                    if self.currency_id.is_zero(line.price_subtotal):
+                        continue
+                    allowance_vals_list, base_line = line._prepare_bg20_single_line(
+                        totals, speedy
+                    )
+                    bg20 += allowance_vals_list
+                base_lines.append(base_line)
+        return bg25, bg20, totals, base_lines
 
 
 class AccountMoveLine(models.Model):
