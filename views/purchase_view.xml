@@ -587,21 +587,11 @@
                 <field name="poids"/>
                 <field name="surface"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_card oe_kanban_global_click">
-                             <div class="oe_kanban_details">
-                                <div class="o_kanban_record_top mb-0">
-                                    <div class="o_kanban_record_headings">
-                                        <strong class="o_kanban_record_title">
-                                            <field name="id"/>
-                                        </strong>
-                                    </div>
-                                </div>
-                                <div><field name="nb"/> / <field name="longueur"/> / <field name="surface"/></div>
-                                <div>Poids ligne : <field name="poids"/></div>
-                                <div><b>Poids colis : <field name="poids_colis"/></b></div>
-                            </div>
-                        </div>
+                    <t t-name="card">
+                        <field name="id" class="fw-bold"/>
+                        <div><field name="nb"/> / <field name="longueur"/> / <field name="surface"/></div>
+                        <div>Poids ligne : <field name="poids"/></div>
+                        <div><b>Poids colis : <field name="poids_colis"/></b></div>
                     </t>
                 </templates>
             </kanban>
