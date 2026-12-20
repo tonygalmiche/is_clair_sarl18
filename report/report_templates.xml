@@ -4,6 +4,9 @@
 
 <template id="web.external_layout_standard">
         <div t-attf-class="header o_company_#{company.id}_layout">
+            <!-- vides : attendus par account_edi_ubl_cii.layout_invoices_generated_by_odoo (sinon -u d'account en échec) -->
+            <div class="d-flex justify-content-between"/>
+            <div name="company_address"/>
             <div class="text-center">
                 <img src="/is_clair_sarl18/static/src/img/entete-correspondance-clair.png" style="max-width:190mm"/>
             </div>
